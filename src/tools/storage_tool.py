@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Optional
 from strands import tool
 from src.models import Volunteer, Shift, VolunteerShift, InventoryItem, InventoryLog, PantryProfile
+from src.phone import normalize_phone, phones_match
 
 DB_PATH = Path(__file__).parent.parent.parent / "pantrypilot.db"
 
@@ -42,9 +43,18 @@ def init_db() -> None:
 @tool
 def get_volunteer_by_phone(phone: str) -> str:
     """Look up a volunteer by their phone number. Returns their profile JSON or error."""
+    want = normalize_phone(phone)
     with _conn() as c:
         row = c.execute("SELECT data FROM volunteers WHERE phone=?", (phone,)).fetchone()
-    return row["data"] if row else json.dumps({"error": "not_found", "phone": phone})
+        if not row:
+            row = c.execute("SELECT data FROM volunteers WHERE phone=?", (want,)).fetchone()
+        if not row:
+            for r in c.execute("SELECT data FROM volunteers").fetchall():
+                data = json.loads(r["data"])
+                if phones_match(data.get("phone", ""), want):
+                    return r["data"]
+            return json.dumps({"error": "not_found", "phone": phone})
+    return row["data"]
 
 
 @tool
@@ -55,7 +65,7 @@ def register_volunteer(phone: str, name: str, languages: str = "english") -> str
     Returns the new volunteer_id.
     """
     vol = Volunteer(
-        phone=phone, name=name,
+        phone=normalize_phone(phone), name=name,
         languages=[l.strip() for l in languages.split(",") if l.strip()])
     with _conn() as c:
         c.execute("INSERT OR REPLACE INTO volunteers VALUES (?,?,?)",
@@ -257,6 +267,12 @@ def create_shift(shift: Shift) -> None:
     with _conn() as c:
         c.execute("INSERT OR REPLACE INTO shifts VALUES (?,?,?)",
                   (shift.shift_id, shift.date, shift.model_dump_json()))
+
+
+def upsert_volunteer(vol: Volunteer) -> None:
+    with _conn() as c:
+        c.execute("INSERT OR REPLACE INTO volunteers VALUES (?,?,?)",
+                  (vol.volunteer_id, vol.phone, vol.model_dump_json()))
 
 
 def get_all_volunteers() -> list[Volunteer]:

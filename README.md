@@ -20,7 +20,7 @@ PantryPilot lets food bank volunteers and staff manage operations entirely over 
 ```
 Volunteer / Staff (SMS)
         ↓
-Twilio webhook → FastAPI  (port 8011)
+Twilio webhook → FastAPI  (port 8001)
         ↓
 ┌──────────────────────────────────────────┐
 │  AWS Strands Agents SDK                  │
@@ -46,7 +46,7 @@ pip install -r requirements.txt
 # Run in demo mode — no SMS or AWS required
 cp .env.example .env
 DEMO_MODE=1 python -m src.main
-# Dashboard → http://localhost:8011
+# Dashboard → http://localhost:8001
 ```
 
 ## Demo Walkthrough

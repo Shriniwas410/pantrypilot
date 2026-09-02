@@ -4,499 +4,694 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PantryPilot — Food Bank Operations</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C24A0A'/%3E%3Crect x='7' y='12' width='18' height='12' rx='2' stroke='%23fff' stroke-width='2.2' fill='none'/%3E%3Cpath d='M11 12V9a5 5 0 0110 0v3' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg:       #F1EEE8;
-  --surface:  #FFFFFF;
-  --surface2: #EAE6DE;
-  --border:   #D8D2C6;
-  --border-s: #E4DFD6;
-  --text:     #1C1812;
-  --text-2:   #5C5448;
-  --text-3:   #9A9285;
-  --orange:   #C04D0C;
-  --orange-lt:rgba(192,77,12,.09);
-  --green:    #1B6B3A;
-  --green-lt: rgba(27,107,58,.09);
-  --amber:    #A85F08;
-  --amber-lt: rgba(168,95,8,.09);
-  --red:      #AE2B2B;
-  --red-lt:   rgba(174,43,43,.09);
-  --blue:     #1A4FA0;
-  --blue-lt:  rgba(26,79,160,.09);
-  --shadow:   0 1px 3px rgba(28,24,18,.08),0 2px 4px rgba(28,24,18,.04);
-  --shadow-md:0 4px 14px rgba(28,24,18,.10);
-  --radius:   7px;
-  --mono:     "SF Mono",ui-monospace,Menlo,monospace;
+  --bg:#F4EFE6; --surface:#FFFcf7; --surface2:#EFE7D8; --ink:#1C140C;
+  --muted:#6A5D4C; --faint:#9A8C78; --line:#E0D4C0; --line-s:#EDE4D4;
+  --orange:#C24A0A; --orange-lt:rgba(194,74,10,.10); --orange-d:#8E3206;
+  --green:#1F6B3A; --green-lt:rgba(31,107,58,.10);
+  --amber:#A85F08; --amber-lt:rgba(168,95,8,.10);
+  --red:#AE2B2B; --red-lt:rgba(174,43,43,.10);
+  --blue:#1A4FA0; --blue-lt:rgba(26,79,160,.10);
+  --shadow:0 1px 2px rgba(28,20,12,.06),0 10px 28px rgba(28,20,12,.06);
+  --radius:12px; --mono:ui-monospace,"SF Mono",Menlo,monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg:#141109;--surface:#1E1A12;--surface2:#26211A;--border:#352E24;--border-s:#2B2520;
-    --text:#F0EBDF;--text-2:#A09580;--text-3:#6A6155;
-    --orange:#F57C3A;--orange-lt:rgba(245,124,58,.10);
-    --green:#4ADE80;--green-lt:rgba(74,222,128,.09);
-    --amber:#FCD34D;--amber-lt:rgba(252,211,77,.09);
-    --red:#F87171;--red-lt:rgba(248,113,113,.09);
-    --blue:#60A5FA;--blue-lt:rgba(96,165,250,.09);
-  }
-}
-:root[data-theme="dark"] {
-  --bg:#141109;--surface:#1E1A12;--surface2:#26211A;--border:#352E24;--border-s:#2B2520;
-  --text:#F0EBDF;--text-2:#A09580;--text-3:#6A6155;
-  --orange:#F57C3A;--orange-lt:rgba(245,124,58,.10);
-  --green:#4ADE80;--green-lt:rgba(74,222,128,.09);
-  --amber:#FCD34D;--amber-lt:rgba(252,211,77,.09);
-  --red:#F87171;--red-lt:rgba(248,113,113,.09);
-  --blue:#60A5FA;--blue-lt:rgba(96,165,250,.09);
-}
-
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:13.5px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font-family:"Source Sans 3",system-ui,sans-serif;font-size:14px;line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}
+.app{display:grid;grid-template-rows:58px 1fr;min-height:100vh}
+header{background:var(--surface);border-bottom:2px solid var(--orange);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--orange);letter-spacing:-.02em}
+.logo-mark{width:32px;height:32px;background:linear-gradient(160deg,var(--orange),var(--orange-d));border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(194,74,10,.28)}
+.hd-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;padding:4px 10px;border-radius:99px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.pill.live{background:var(--green-lt);color:var(--green);border-color:transparent}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2.2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
-.app{display:grid;grid-template-rows:52px 1fr;min-height:100vh}
+.body{display:grid;grid-template-columns:258px 1fr;min-height:0}
+.sidebar{background:var(--surface);border-right:1px solid var(--line);padding:16px 12px 24px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.pantry{border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:12px;padding:14px;margin-bottom:12px;background:linear-gradient(180deg,#FFF8F0,var(--surface))}
+.pantry-name{font-family:"Fraunces",Georgia,serif;font-size:18px;font-weight:600;color:var(--orange)}
+.pantry-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.sb-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:12px 10px 4px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;border:none;background:transparent;width:100%;text-align:left;color:var(--muted);font-size:13.5px;cursor:pointer}
+.sb-item:hover{background:var(--surface2);color:var(--ink)}
+.sb-item.active{background:var(--orange-lt);color:var(--orange);font-weight:700}
+.sb-count{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:99px;display:none;align-items:center;justify-content:center;padding:0 5px}
+.sb-count.on{display:flex}
 
-/* Header */
-header{background:var(--surface);border-bottom:2px solid var(--orange);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(28,24,18,.07)}
-.hd-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:var(--orange);letter-spacing:-.01em}
-.hd-logo-icon{width:28px;height:28px;background:var(--orange);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.hd-right{margin-left:auto;display:flex;align-items:center;gap:12px}
-.hd-live{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-3)}
-.hd-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:blink 2.5s ease infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.hd-badge{background:var(--amber-lt);color:var(--amber);font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.05em;text-transform:uppercase}
-
-/* Body */
-.body{display:grid;grid-template-columns:248px 1fr}
-.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:16px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
-
-/* Pantry info block */
-.pantry-block{border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;margin-bottom:14px;border-top:3px solid var(--orange)}
-.pantry-name{font-size:14px;font-weight:800;color:var(--orange)}
-.pantry-sub{font-size:11.5px;color:var(--text-3);margin-top:2px}
-.pantry-hours{font-size:11.5px;color:var(--text-2);margin-top:8px;padding-top:8px;border-top:1px solid var(--border-s)}
-
-.sb-label{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.11em;color:var(--text-3);padding:10px 10px 3px}
-.sb-item{display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--text-2);transition:background .1s,color .1s;border:none;background:transparent;width:100%;text-align:left}
-.sb-item svg{flex-shrink:0;width:15px;height:15px}
-.sb-item:hover{background:var(--surface2);color:var(--text)}
-.sb-item.active{background:var(--orange-lt);color:var(--orange);font-weight:600}
-
-.content{padding:22px 24px;overflow-y:auto}
+.content{padding:24px 28px 96px;overflow-y:auto;min-width:0}
 .page{display:none}.page.active{display:block}
-.page-title{font-size:18px;font-weight:800;margin-bottom:16px;color:var(--text)}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.page-title{font-family:"Fraunces",Georgia,serif;font-size:28px;font-weight:600;letter-spacing:-.03em}
+.page-sub{font-size:13px;color:var(--muted);margin-top:4px}
 
-/* Stats */
-.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:20px}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow)}
-.stat-val{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;font-family:var(--mono)}
-.stat-label{font-size:10.5px;color:var(--text-3);margin-top:5px;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
-.stat-card.v-orange .stat-val{color:var(--orange)}
-.stat-card.v-green  .stat-val{color:var(--green)}
-.stat-card.v-amber  .stat-val{color:var(--amber)}
-.stat-card.v-red    .stat-val{color:var(--red)}
+.hero{border-radius:16px;padding:20px 22px;margin-bottom:16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);display:flex;justify-content:space-between;gap:16px;align-items:center}
+.hero.ok{background:linear-gradient(135deg,#F3F8F2,#FFFcf7)}
+.hero.warn{background:linear-gradient(135deg,#FFF6E8,#FFFcf7);border-color:#E8C98A}
+.hero.hot{background:linear-gradient(135deg,#FFF0EE,#FFFcf7);border-color:#E8B0A8}
+.hero h2{font-family:"Fraunces",Georgia,serif;font-size:26px;font-weight:600}
+.hero p{color:var(--muted);margin-top:6px;max-width:520px}
 
-/* Section headers */
-.section-label{font-size:12px;font-weight:700;color:var(--text-2);margin:18px 0 10px;text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:8px}
-.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat-val{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-top:6px}
+.stat-val.o{color:var(--orange)}.stat-val.g{color:var(--green)}.stat-val.a{color:var(--amber)}.stat-val.r{color:var(--red)}
 
-/* Inventory — table style instead of card grid */
-.inv-table{width:100%;border-collapse:collapse;font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
-.inv-table thead{background:var(--surface2)}
-.inv-table th{padding:9px 14px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);text-align:left;border-bottom:1px solid var(--border)}
-.inv-table td{padding:10px 14px;border-bottom:1px solid var(--border-s);vertical-align:middle}
-.inv-table tr:last-child td{border-bottom:none}
-.inv-table tr:hover td{background:var(--surface2)}
-.inv-name{font-weight:600;font-size:13px}
-.inv-cat{font-size:11px;color:var(--text-3)}
-.bar-track{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;width:80px}
-.bar-fill{height:100%;border-radius:3px;transition:width .4s}
-.bar-fill.ok{background:var(--green)}
-.bar-fill.low{background:var(--amber)}
-.bar-fill.critical{background:var(--red);animation:blink-bar 1.5s ease infinite}
-.bar-fill.abundant{background:var(--blue)}
-@keyframes blink-bar{0%,100%{opacity:1}50%{opacity:.4}}
-.qty-text{font-family:var(--mono);font-size:12px;color:var(--text-2);white-space:nowrap}
-.lvl-badge{display:inline-flex;padding:2px 7px;border-radius:4px;font-size:10.5px;font-weight:700;white-space:nowrap}
-.lvl-badge.ok{background:var(--green-lt);color:var(--green)}
-.lvl-badge.low{background:var(--amber-lt);color:var(--amber)}
-.lvl-badge.critical{background:var(--red-lt);color:var(--red)}
-.lvl-badge.abundant{background:var(--blue-lt);color:var(--blue)}
+.section{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:8px 0 12px;display:flex;align-items:center;gap:10px}
+.section::after{content:"";flex:1;height:1px;background:var(--line)}
+.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.agent-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.agent-name{font-weight:700}.agent-role{font-size:12.5px;color:var(--muted);margin-top:4px}.agent-when{margin-top:10px;font-size:12px;color:var(--orange);font-weight:650}
 
-/* Inventory card grid for overview */
-.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px;margin-bottom:20px}
-.inv-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow)}
-.inv-card-name{font-weight:700;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
-.inv-card-qty{font-size:12px;color:var(--text-3);font-family:var(--mono);margin-top:5px}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:20px}
+.inv-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.inv-card-name{font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px}
+.bar-track{height:7px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px}
+.bar-fill.ok{background:var(--green)}.bar-fill.low{background:var(--amber)}.bar-fill.critical{background:var(--red)}.bar-fill.abundant{background:var(--blue)}
+.inv-card-qty{font-size:12px;color:var(--faint);margin-top:6px;font-family:var(--mono)}
+.lvl{display:inline-flex;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;text-transform:capitalize}
+.lvl.ok{background:var(--green-lt);color:var(--green)}.lvl.low{background:var(--amber-lt);color:var(--amber)}
+.lvl.critical{background:var(--red-lt);color:var(--red)}.lvl.abundant{background:var(--blue-lt);color:var(--blue)}
 
-/* Shifts */
-.shifts-list{display:flex;flex-direction:column;gap:7px}
-.shift-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:11px 15px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;box-shadow:var(--shadow)}
-.shift-date{font-family:var(--mono);font-size:11.5px;color:var(--text-3);white-space:nowrap}
-.shift-role-tag{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--orange-lt);color:var(--orange);font-weight:700;text-transform:capitalize}
-.shift-time{font-size:11.5px;color:var(--text-3);margin-top:3px}
-.shift-slots{text-align:right;white-space:nowrap}
-.slots-count{font-size:12px;color:var(--text-2);font-family:var(--mono)}
-.slots-pips{display:flex;gap:3px;justify-content:flex-end;margin-top:4px}
-.pip{width:10px;height:10px;border-radius:2px}
-.pip.filled{background:var(--orange)}
-.pip.empty{background:var(--surface2);border:1px solid var(--border)}
+.inv-table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.inv-table th{padding:10px 14px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;background:var(--surface2);border-bottom:1px solid var(--line)}
+.inv-table td{padding:12px 14px;border-bottom:1px solid var(--line-s)}
 
-/* Volunteers */
-.vol-list{display:flex;flex-direction:column;gap:7px}
-.vol-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
-.vol-avatar{width:32px;height:32px;border-radius:50%;background:var(--orange-lt);color:var(--orange);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.vol-name{font-weight:600;font-size:13.5px}
-.vol-meta{font-size:11.5px;color:var(--text-3)}
-.vol-count{margin-left:auto;font-size:12px;background:var(--surface2);border:1px solid var(--border);padding:2px 9px;border-radius:99px;font-family:var(--mono);color:var(--text-2);white-space:nowrap}
+.shift-card,.vol-row{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;box-shadow:var(--shadow);margin-bottom:8px}
+.vol-row{display:flex}
+.shift-date{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.role{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--orange-lt);color:var(--orange);font-weight:700;text-transform:capitalize}
+.pips{display:flex;gap:3px;justify-content:flex-end;margin-top:4px}
+.pip{width:10px;height:10px;border-radius:2px;background:var(--surface2);border:1px solid var(--line)}
+.pip.on{background:var(--orange);border-color:var(--orange)}
+.vol-avatar{width:34px;height:34px;border-radius:50%;background:var(--orange-lt);color:var(--orange);font-weight:800;display:flex;align-items:center;justify-content:center}
+.vol-count{margin-left:auto;font-size:12px;background:var(--surface2);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
 
-/* SMS */
-.sms-wrap{display:flex;flex-direction:column;gap:5px;max-width:540px}
-.bubble{padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.5;max-width:90%}
-.bubble-out{align-self:flex-end;background:var(--orange);color:white;border-bottom-right-radius:3px}
-.bubble-in{align-self:flex-start;background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:3px}
-.bubble-meta{font-size:11px;color:var(--text-3);margin:1px 5px}
-.bubble-out+.bubble-meta{text-align:right}
+.sms{display:flex;flex-direction:column;gap:6px}
+.bubble{padding:10px 13px;border-radius:18px;font-size:14px;line-height:1.45;max-width:82%;word-wrap:break-word}
+.bubble-out{align-self:flex-end;background:#34C759;color:#fff;border-bottom-right-radius:5px}
+.bubble-in{align-self:flex-start;background:#E9E9EB;color:#111;border-bottom-left-radius:5px}
+.bmeta{font-size:10.5px;color:var(--faint);margin:0 8px 8px}
+.bubble-out+.bmeta{text-align:right;align-self:flex-end}
 
-/* Demo panel */
-.demo-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
-.demo-tabs{display:flex;gap:5px;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px}
-.demo-tab{padding:5px 13px;border-radius:4px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text-2);transition:background .1s,color .1s;font-family:inherit}
-.demo-tab.active{background:var(--orange);color:white;border-color:var(--orange)}
-.demo-scenarios{display:flex;flex-direction:column;gap:5px}
-.scenario-btn{text-align:left;padding:9px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:13px;color:var(--text);transition:border-color .1s;font-family:inherit}
-.scenario-btn:hover{border-color:var(--orange)}
-.custom-row{display:flex;gap:8px;margin-top:12px}
-.custom-input{flex:1;padding:8px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .1s}
+.inbox{display:grid;grid-template-columns:minmax(280px,340px) 1fr;gap:22px;align-items:start}
+.chan-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.demo-tag{font-size:10px;letter-spacing:.06em;padding:2px 8px;border-radius:99px;background:var(--orange-lt);color:var(--orange);font-weight:700;text-transform:uppercase}
+.phone-shell{background:#1A120C;border-radius:38px;padding:10px 9px 16px;box-shadow:0 24px 50px rgba(28,20,12,.22),inset 0 0 0 1px rgba(255,255,255,.08)}
+.phone-notch{width:108px;height:22px;background:#0C0806;border-radius:0 0 16px 16px;margin:0 auto 6px}
+.phone-status{display:flex;justify-content:space-between;color:rgba(255,255,255,.72);font-size:11px;padding:0 16px 8px;font-weight:650}
+.phone-screen{background:#fff;border-radius:24px;overflow:hidden}
+.phone-head{padding:12px 14px 10px;text-align:center;border-bottom:1px solid #eee;background:#F7F7F7}
+.phone-head .who{font-weight:700;font-size:15px}
+.phone-head .num{font-size:11px;color:#8E8E93;margin-top:2px}
+.phone-thread .empty,.phone-thread .empty-state{color:#8E8E93;padding:48px 12px;font-size:13px}
+.mail-list{display:flex;flex-direction:column;gap:12px}
+.mail-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.mail-bar{background:var(--surface2);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.mail-brand{font-weight:700;font-size:13px}
+.mail-meta{padding:12px 16px 8px;font-size:12.5px;color:var(--muted);line-height:1.75;border-bottom:1px solid var(--line-s)}
+.mail-meta b{color:var(--ink);font-weight:650}
+.mail-subj{padding:14px 16px 4px;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.mail-body{padding:8px 16px 16px;font-size:14px;color:var(--ink);white-space:pre-wrap;line-height:1.65}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.demo-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:650;font-size:13px;color:var(--muted)}
+.tab.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+.scenario{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);cursor:pointer;margin-bottom:6px;font-size:13px}
+.scenario:hover{border-color:var(--orange)}
+.scenario:disabled{opacity:.45;cursor:not-allowed}
+.custom-row{display:flex;gap:8px;margin-top:10px}
+.custom-input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--line);outline:none}
 .custom-input:focus{border-color:var(--orange)}
-.run-btn{padding:8px 18px;border-radius:var(--radius);border:none;background:var(--orange);color:white;font-weight:700;cursor:pointer;font-size:13px;transition:opacity .1s;font-family:inherit}
-.run-btn:hover{opacity:.87}
-.run-btn:disabled{opacity:.5;cursor:not-allowed}
-.demo-result{margin-top:14px;padding:13px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);font-size:13px;line-height:1.6}
-.demo-result pre{font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-all}
+.btn{padding:10px 16px;border-radius:10px;border:none;background:var(--orange);color:#fff;font-weight:700;cursor:pointer}
+.btn-ghost{background:transparent;color:var(--orange);border:1px solid var(--orange)}
+.btn:disabled{opacity:.5}
+.result-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface2);margin-top:8px}
+.result-card h4{font-size:13px;margin-bottom:6px;text-transform:capitalize}
 
-.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--orange);border-radius:50%;animation:rot .6s linear infinite;margin:20px auto;display:block}
-@keyframes rot{to{transform:rotate(360deg)}}
-.empty{text-align:center;padding:36px;color:var(--text-3);font-size:13px}
+.log-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-s);font-size:13px}
+.empty{text-align:center;padding:36px;color:var(--faint)}
+.spinner{width:22px;height:22px;border:2px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:spin .6s linear infinite;margin:20px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast-wrap{position:fixed;bottom:88px;right:20px;z-index:80;display:flex;flex-direction:column;gap:8px}
+.toast{background:#fff;border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:10px;padding:11px 14px;box-shadow:var(--shadow);max-width:320px}
+.mobile-nav{display:none}
+.report-box{white-space:pre-wrap;background:var(--surface2);border-radius:12px;padding:16px;border:1px solid var(--line);line-height:1.65}
 
-@media(max-width:768px){.body{grid-template-columns:1fr}.sidebar{display:none}.stat-row{grid-template-columns:repeat(2,1fr)}.inv-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:960px){.stat-row,.agents,.demo-grid,.inbox{grid-template-columns:1fr 1fr}.hero{flex-direction:column;align-items:flex-start}}
+@media(max-width:820px){
+  .body{grid-template-columns:1fr}.sidebar{display:none}
+  .stat-row,.agents,.demo-grid,.inbox{grid-template-columns:1fr}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);z-index:40;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  .mobile-nav button{flex:1;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:8px 4px;border-radius:10px}
+  .mobile-nav button.active{background:var(--orange-lt);color:var(--orange)}
+}
 </style>
 </head>
 <body>
 <div class="app">
-
 <header>
-  <div class="hd-logo">
-    <div class="hd-logo-icon">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="6" width="14" height="9" rx="1.5" stroke="white" stroke-width="1.4"/><path d="M5 6V4.5A3.5 3.5 0 0113 4.5V6" stroke="white" stroke-width="1.4" stroke-linecap="round"/><path d="M9 10v2M6.5 11.5h5" stroke="white" stroke-width="1.4" stroke-linecap="round"/></svg>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><rect x="2" y="6" width="14" height="9" rx="1.5" stroke="#fff" stroke-width="1.4"/><path d="M5 6V4.5A3.5 3.5 0 0113 4.5V6" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
     </div>
     PantryPilot
   </div>
-  {% if demo %}<span class="hd-badge">Demo</span>{% endif %}
   <div class="hd-right">
-    <div class="hd-live"><span class="hd-dot"></span>Agents active</div>
-    <span style="font-size:11px;background:var(--orange-lt);color:var(--orange);font-weight:600;padding:2px 8px;border-radius:4px;letter-spacing:.03em">AWS Strands · Haiku 4.5</span>
+    <span class="pill live"><span class="dot"></span>Agents on Bedrock</span>
+    <span class="pill">{% if demo %}Demo · SMS + email preview{% else %}Live · SMS via Twilio{% endif %}</span>
   </div>
 </header>
 
 <div class="body">
 <aside class="sidebar">
-  <div class="pantry-block">
+  <div class="pantry">
     <div class="pantry-name">St. Mary's Food Pantry</div>
-    <div class="pantry-sub">123 Main St, Springfield</div>
-    <div class="pantry-hours">Tue / Thu / Sat · 9 am–12 pm</div>
+    <div class="pantry-sub">123 Main St, Springfield<br>Tue / Thu / Sat · 9 am–12 pm</div>
   </div>
-
   <div class="sb-label">Operations</div>
-  <button class="sb-item active" onclick="show('overview')">
-    <svg viewBox="0 0 15 15" fill="none"><rect x="1" y="8" width="3.5" height="6" rx="1" fill="currentColor" opacity=".4"/><rect x="5.75" y="5" width="3.5" height="9" rx="1" fill="currentColor" opacity=".65"/><rect x="10.5" y="1" width="3.5" height="13" rx="1" fill="currentColor"/></svg>
+  <button class="sb-item active" data-page="overview" onclick="show('overview')">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="8" width="3.5" height="6" rx="1" fill="currentColor" opacity=".4"/><rect x="5.75" y="5" width="3.5" height="9" rx="1" fill="currentColor" opacity=".65"/><rect x="10.5" y="1" width="3.5" height="13" rx="1" fill="currentColor"/></svg>
     Overview
   </button>
-  <button class="sb-item" onclick="show('inventory')">
-    <svg viewBox="0 0 15 15" fill="none"><rect x="1" y="5" width="13" height="9" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M4 5V3.5A3.5 3.5 0 0111 3.5V5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-    Inventory
+  <button class="sb-item" data-page="inventory" onclick="show('inventory')">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="5" width="13" height="9" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M4 5V3.5A3.5 3.5 0 0111 3.5V5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    Inventory <span class="sb-count" id="low-count"></span>
   </button>
-  <button class="sb-item" onclick="show('shifts')">
-    <svg viewBox="0 0 15 15" fill="none"><rect x="1" y="2.5" width="13" height="11" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M5 1v3M10 1v3M1 6.5h13" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+  <button class="sb-item" data-page="shifts" onclick="show('shifts')">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="2.5" width="13" height="11" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M5 1v3M10 1v3M1 6.5h13" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
     Shifts
   </button>
-  <button class="sb-item" onclick="show('volunteers')">
-    <svg viewBox="0 0 15 15" fill="none"><circle cx="5.5" cy="5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M1 13c0-2.485 2.015-4.5 4.5-4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="10.5" cy="5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 8.5c2.485 0 4.5 2.015 4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+  <button class="sb-item" data-page="volunteers" onclick="show('volunteers')">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="5.5" cy="5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M1 13c0-2.485 2.015-4.5 4.5-4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="10.5" cy="5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 8.5c2.485 0 4.5 2.015 4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
     Volunteers
   </button>
-  <button class="sb-item" onclick="show('sms')">
-    <svg viewBox="0 0 15 15" fill="none"><rect x="1" y="2" width="13" height="9" rx="1.3" stroke="currentColor" stroke-width="1.3"/><path d="M4 13l2-2M4.5 6.5h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-    SMS Log
+  <button class="sb-item" data-page="sms" onclick="show('sms')">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="2" width="13" height="9" rx="1.3" stroke="currentColor" stroke-width="1.3"/><path d="M4 13l2-2M4.5 6.5h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    Messages
   </button>
-  {% if demo %}
-  <div class="sb-label">Demo</div>
-  <button class="sb-item" onclick="show('demo')">
-    <svg viewBox="0 0 15 15" fill="none"><polygon points="4,2.5 12,7.5 4,12.5" fill="currentColor" opacity=".85"/></svg>
-    Simulate SMS
+  <button class="sb-item" data-page="report" onclick="show('report')">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 12L5.5 7.5l3 3 4.5-7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Weekly report
   </button>
-  {% endif %}
+  <div class="sb-label">Run the agents</div>
+  <button class="sb-item" data-page="demo" onclick="show('demo')">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><polygon points="4,2.5 12,7.5 4,12.5" fill="currentColor"/></svg>
+    Text the pantry
+  </button>
 </aside>
 
 <div class="content">
-
-<!-- Overview -->
-<div class="page active" id="page-overview">
-  <div class="page-title">Operations Overview</div>
-  <div class="stat-row">
-    <div class="stat-card v-orange"><div class="stat-val" id="s-volunteers">—</div><div class="stat-label">Active Volunteers</div></div>
-    <div class="stat-card v-green"> <div class="stat-val" id="s-shifts">—</div><div class="stat-label">Shifts This Week</div></div>
-    <div class="stat-card v-amber"> <div class="stat-val" id="s-low">—</div><div class="stat-label">Low Stock Items</div></div>
-    <div class="stat-card">         <div class="stat-val" id="s-slots" style="font-family:var(--mono)">—</div><div class="stat-label">Open Volunteer Slots</div></div>
+  <div class="page active" id="page-overview">
+    <div class="page-head">
+      <div>
+        <div class="page-title">Floor this week</div>
+        <div class="page-sub">Volunteers text. Staff text. PantryPilot books, logs, and only alerts when shelves run low.</div>
+      </div>
+      <button class="btn" onclick="show('demo')">Text the pantry</button>
+    </div>
+    <div class="hero ok" id="ops-hero">
+      <div>
+        <h2 id="hero-title">Loading shelves…</h2>
+        <p id="hero-copy">Checking inventory against weekly targets.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="show('inventory')">Open inventory</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val o" id="s-volunteers">—</div><div class="stat-lbl">Active volunteers</div></div>
+      <div class="stat"><div class="stat-val g" id="s-shifts">—</div><div class="stat-lbl">Shifts this week</div></div>
+      <div class="stat"><div class="stat-val a" id="s-low">—</div><div class="stat-lbl">Low / critical items</div></div>
+      <div class="stat"><div class="stat-val" id="s-slots">—</div><div class="stat-lbl">Open volunteer slots</div></div>
+    </div>
+    <div class="section">Three agents, one pantry</div>
+    <div class="agents">
+      <div class="agent-card"><div class="agent-name">Volunteer Agent</div><div class="agent-role">Books, cancels, and lists shifts from plain SMS. Unknown numbers get a welcome and a name ask.</div><div class="agent-when">Anytime · inbound SMS</div></div>
+      <div class="agent-card"><div class="agent-name">Inventory Agent</div><div class="agent-role">Logs donations and distributions from staff texts. Alerts everyone when an item goes critical.</div><div class="agent-when">Staff SMS + 7am check</div></div>
+      <div class="agent-card"><div class="agent-name">Report Agent</div><div class="agent-role">Sunday ops summary: meals, coverage, what’s thin, what next week still needs.</div><div class="agent-when">Sunday · 7:00 PM</div></div>
+    </div>
+    <div class="section">Inventory status</div>
+    <div class="inv-grid" id="overview-inv"><div class="spinner"></div></div>
+    <div class="section">Upcoming shifts</div>
+    <div id="overview-shifts"><div class="spinner"></div></div>
   </div>
 
-  <div class="section-label">Inventory Status</div>
-  <div class="inv-grid" id="overview-inv"><div class="spinner"></div></div>
-
-  <div class="section-label">Upcoming Shifts</div>
-  <div class="shifts-list" id="overview-shifts"><div class="spinner"></div></div>
-</div>
-
-<!-- Inventory — table view -->
-<div class="page" id="page-inventory">
-  <div class="page-title">Inventory</div>
-  <div style="overflow-x:auto">
-    <table class="inv-table" id="inv-table-full">
-      <thead><tr>
-        <th>Item</th><th>Category</th><th>Stock Level</th><th>Quantity</th><th>Status</th>
-      </tr></thead>
-      <tbody id="inv-tbody"><tr><td colspan="5" style="text-align:center;padding:24px"><span class="spinner" style="margin:0 auto"></span></td></tr></tbody>
-    </table>
+  <div class="page" id="page-inventory">
+    <div class="page-head"><div><div class="page-title">Inventory</div><div class="page-sub">Targets vs what’s on the shelf. Staff can update this by text.</div></div></div>
+    <div style="overflow-x:auto">
+      <table class="inv-table">
+        <thead><tr><th>Item</th><th>Category</th><th>Level</th><th>Quantity</th><th>Status</th></tr></thead>
+        <tbody id="inv-tbody"></tbody>
+      </table>
+    </div>
+    <div class="section">Recent logs</div>
+    <div id="inv-logs"><div class="empty">No inventory movements yet. Try a staff SMS.</div></div>
   </div>
-</div>
 
-<!-- Shifts -->
-<div class="page" id="page-shifts">
-  <div class="page-title">Volunteer Shifts</div>
-  <div class="shifts-list" id="shifts-list"><div class="spinner"></div></div>
-</div>
+  <div class="page" id="page-shifts">
+    <div class="page-head"><div><div class="page-title">Volunteer shifts</div><div class="page-sub">Coverage for the next two weeks.</div></div></div>
+    <div id="shifts-list"><div class="spinner"></div></div>
+  </div>
 
-<!-- Volunteers -->
-<div class="page" id="page-volunteers">
-  <div class="page-title">Volunteer Roster</div>
-  <div class="vol-list" id="vol-list"><div class="spinner"></div></div>
-</div>
+  <div class="page" id="page-volunteers">
+    <div class="page-head"><div><div class="page-title">Roster</div><div class="page-sub">People who can text PantryPilot in their own words.</div></div></div>
+    <div id="vol-list"><div class="spinner"></div></div>
+  </div>
 
-<!-- SMS Log -->
-<div class="page" id="page-sms">
-  <div class="page-title">SMS Log</div>
-  <div class="sms-wrap" id="sms-log"><div class="empty">No messages yet. Try the Demo tab.</div></div>
-</div>
-
-<!-- Demo -->
-{% if demo %}
-<div class="page" id="page-demo">
-  <div class="page-title">Simulate Inbound SMS</div>
-  <div class="demo-panel">
-    <div class="demo-tabs">
-      <button class="demo-tab active" onclick="setTab('volunteer')">Volunteer</button>
-      <button class="demo-tab" onclick="setTab('staff')">Staff</button>
+  <div class="page" id="page-sms">
+    <div class="page-head">
+      <div>
+        <div class="page-title">Messages</div>
+        <div class="page-sub">Demo preview of the text and email a volunteer or staff member would receive — not sent live.</div>
+      </div>
     </div>
-    <div id="vol-scenarios" class="demo-scenarios">
-      <button class="scenario-btn" onclick="runDemo(this.dataset.msg,'volunteer','+15551001001')" data-msg="What shifts are open this week?">"What shifts are open this week?"</button>
-      <button class="scenario-btn" onclick="runDemo(this.dataset.msg,'volunteer','+15551001001')" data-msg="I can help Saturday morning">"I can help Saturday morning"</button>
-      <button class="scenario-btn" onclick="runDemo(this.dataset.msg,'volunteer','+15551001001')" data-msg="Cancel my Saturday shift please">"Cancel my Saturday shift please"</button>
-      <button class="scenario-btn" onclick="runDemo(this.dataset.msg,'volunteer','+15551001001')" data-msg="What am I signed up for?">"What am I signed up for?"</button>
-      <button class="scenario-btn" onclick="runDemo(this.dataset.msg,'volunteer','+15559999999')" data-msg="Hi I'd like to volunteer. My name is David.">New volunteer: "Hi I'd like to volunteer…"</button>
-    </div>
-    <div id="staff-scenarios" class="demo-scenarios" style="display:none">
-      <button class="scenario-btn" onclick="runDemo(this.dataset.msg,'staff','+15559876543')" data-msg="Received 300lbs canned goods from Trader Joe's">"Received 300lbs canned goods from Trader Joe's"</button>
-      <button class="scenario-btn" onclick="runDemo(this.dataset.msg,'staff','+15559876543')" data-msg="We distributed about 180 meals this morning">"We distributed about 180 meals this morning"</button>
-      <button class="scenario-btn" onclick="runDemo(this.dataset.msg,'staff','+15559876543')" data-msg="How much fresh produce do we have?">"How much fresh produce do we have?"</button>
-      <button class="scenario-btn" onclick="runDemo(this.dataset.msg,'staff','+15559876543')" data-msg="We're almost out of dairy, just 2 gallons left">"We're almost out of dairy, just 2 gallons left"</button>
-    </div>
-    <div class="custom-row">
-      <input class="custom-input" id="custom-msg" placeholder="Or type a custom message…"/>
-      <button class="run-btn" id="run-btn" onclick="runCustom()">Send</button>
-    </div>
-    <div id="demo-result" style="display:none" class="demo-result">
-      <div id="demo-result-body"></div>
+    <div class="inbox">
+      <div>
+        <div class="chan-label">SMS <span class="demo-tag">On their phone</span></div>
+        <div class="phone-shell">
+          <div class="phone-notch"></div>
+          <div class="phone-status"><span id="phone-clock">9:41</span><span>Demo LTE</span></div>
+          <div class="phone-screen">
+            <div class="phone-head">
+              <div class="who">PantryPilot</div>
+              <div class="num" id="phone-num">{{ live_phone }}</div>
+            </div>
+            <div class="phone-thread sms" id="sms-log"><div class="empty">No texts yet. Text the pantry to see the thread.</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="chan-label">Email <span class="demo-tag">In their inbox</span></div>
+        <div class="mail-list" id="email-log"><div class="empty">Outbound replies and alerts appear here as emails.</div></div>
+      </div>
     </div>
   </div>
-</div>
-{% endif %}
 
-</div><!-- content -->
-</div><!-- body -->
-</div><!-- app -->
+  <div class="page" id="page-report">
+    <div class="page-head">
+      <div>
+        <div class="page-title">Weekly report</div>
+        <div class="page-sub">The Report Agent synthesizes inventory, shifts, and coverage for staff.</div>
+      </div>
+      <button class="btn" id="report-btn" onclick="runReport()">Generate report</button>
+    </div>
+    <div class="panel" id="report-body">
+      <div class="empty">Generate a report to see meals, coverage, and the one action item for next week.</div>
+    </div>
+  </div>
+
+  <div class="page" id="page-demo">
+    <div class="page-head">
+      <div>
+        <div class="page-title">Text the pantry</div>
+        <div class="page-sub">Demo mode: replies are previewed as SMS + email in Messages. The buttons below still run the agents on Bedrock.</div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="panel">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <button class="btn" onclick="sendPrompt('volunteer')">Preview a volunteer prompt</button>
+          <button class="btn btn-ghost" onclick="sendPrompt('staff')">Preview a staff prompt</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="volunteer" onclick="setTab('volunteer')">Volunteer</button>
+          <button class="tab" data-tab="staff" onclick="setTab('staff')">Staff</button>
+        </div>
+        <div id="vol-scenarios">
+          <button class="scenario" data-msg="What shifts are open this week?" onclick="runDemo(this.dataset.msg,'volunteer','{{ live_phone }}')">“What shifts are open this week?”</button>
+          <button class="scenario" data-msg="I can help Saturday morning" onclick="runDemo(this.dataset.msg,'volunteer','{{ live_phone }}')">“I can help Saturday morning”</button>
+          <button class="scenario" data-msg="Cancel my Saturday shift please" onclick="runDemo(this.dataset.msg,'volunteer','{{ live_phone }}')">“Cancel my Saturday shift please”</button>
+          <button class="scenario" data-msg="What am I signed up for?" onclick="runDemo(this.dataset.msg,'volunteer','{{ live_phone }}')">“What am I signed up for?”</button>
+          <button class="scenario" data-msg="Hi I'd like to volunteer. My name is David." onclick="runDemo(this.dataset.msg,'volunteer',randPhone())">New volunteer: “Hi I’d like to volunteer…”</button>
+        </div>
+        <div id="staff-scenarios" style="display:none">
+          <button class="scenario" data-msg="Received 300lbs canned goods from Trader Joe's" onclick="runDemo(this.dataset.msg,'staff','{{ live_phone }}')">“Received 300lbs canned goods from Trader Joe's”</button>
+          <button class="scenario" data-msg="Gave out 60lbs of fresh produce at this morning's distribution" onclick="runDemo(this.dataset.msg,'staff','{{ live_phone }}')">“Gave out 60lbs of fresh produce this morning”</button>
+          <button class="scenario" data-msg="How much fresh produce do we have?" onclick="runDemo(this.dataset.msg,'staff','{{ live_phone }}')">“How much fresh produce do we have?”</button>
+          <button class="scenario" data-msg="We're almost out of dairy, just 2 gallons left" onclick="runDemo(this.dataset.msg,'staff','{{ live_phone }}')">“We're almost out of dairy, just 2 gallons left”</button>
+        </div>
+        <div class="custom-row">
+          <input class="custom-input" id="custom-msg" placeholder="Type a custom text…">
+          <button class="btn" id="run-btn" onclick="runCustom()">Send</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-bottom:10px">Conversation</h3>
+        <div id="demo-thread" class="sms">
+          <div class="empty">Pick a message. PantryPilot replies in this thread and previews SMS + email in Messages.</div>
+        </div>
+        <div id="demo-meta"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<nav class="mobile-nav">
+  <button data-page="overview" class="active" onclick="show('overview')">Floor</button>
+  <button data-page="inventory" onclick="show('inventory')">Stock</button>
+  <button data-page="shifts" onclick="show('shifts')">Shifts</button>
+  <button data-page="demo" onclick="show('demo')">Text</button>
+</nav>
+<div class="toast-wrap" id="toasts"></div>
 
 <script>
-let _tab = 'volunteer';
+const LIVE_PHONE = "{{ live_phone }}";
+const LIVE_EMAIL = "{{ live_email }}";
+const TWILIO_FROM = "{{ twilio_from }}";
+let _tab='volunteer';
+const CAT={protein:'Protein',produce:'Produce',grain:'Grain',dairy:'Dairy',hygiene:'Hygiene'};
 
-function show(name) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
-  document.getElementById('page-' + name).classList.add('active');
-  document.querySelector(`[onclick="show('${name}')"]`).classList.add('active');
-  if (name === 'overview' || name === 'inventory') loadInv(name);
-  if (name === 'shifts')    loadShifts();
-  if (name === 'volunteers') loadVols();
-  if (name === 'sms')       loadSMS();
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function humanize(s){return String(s||'').replace(/_/g,' ')}
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.getElementById('toasts').appendChild(el);setTimeout(()=>el.remove(),4200)}
+function relTime(iso){
+  if(!iso) return '';
+  const t=new Date(iso.endsWith('Z')||iso.includes('+')?iso:iso+'Z');
+  const s=(Date.now()-t.getTime())/1000;
+  if(s<60) return 'just now';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
 }
 
-function setTab(tab) {
-  _tab = tab;
-  document.querySelectorAll('.demo-tab').forEach(b => b.classList.remove('active'));
-  document.querySelector(`[onclick="setTab('${tab}')"]`).classList.add('active');
-  document.getElementById('vol-scenarios').style.display  = tab === 'volunteer' ? 'flex' : 'none';
-  document.getElementById('staff-scenarios').style.display = tab === 'staff'     ? 'flex' : 'none';
-  document.getElementById('vol-scenarios').style.flexDirection  = 'column';
-  document.getElementById('staff-scenarios').style.flexDirection = 'column';
+function show(name){
+  const page=document.getElementById('page-'+name);
+  if(!page) return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));
+  page.classList.add('active');
+  document.querySelectorAll(`[data-page="${name}"]`).forEach(b=>b.classList.add('active'));
+  if(location.hash!=='#'+name) history.replaceState(null,'','#'+name);
+  if(name==='overview'||name==='inventory') loadInv(name);
+  if(name==='shifts') loadShifts();
+  if(name==='volunteers') loadVols();
+  if(name==='sms') loadSMS();
+  if(name==='report') loadReport();
 }
 
-/* ── Inventory ────────────────────────────────────────────────────────────── */
-function levelOf(item) {
-  const r = item.current_qty / Math.max(item.target_qty, 1);
-  if (r < .25) return 'critical';
-  if (r < .50) return 'low';
-  if (r > 1.2) return 'abundant';
+function setTab(tab){
+  _tab=tab;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.getElementById('vol-scenarios').style.display=tab==='volunteer'?'block':'none';
+  document.getElementById('staff-scenarios').style.display=tab==='staff'?'block':'none';
+}
+
+function levelOf(item){
+  const r=item.current_qty/Math.max(item.target_qty,1);
+  if(r<.25) return 'critical';
+  if(r<.50) return 'low';
+  if(r>1.2) return 'abundant';
   return 'ok';
 }
-const CAT_ICON = {protein:'🥩',produce:'🥬',grain:'🌾',dairy:'🥛',hygiene:'🧴'};
 
-function invCard(item) {
-  const level = levelOf(item);
-  const pct = Math.min(100, Math.round(item.current_qty / Math.max(item.target_qty, 1) * 100));
-  const catIcon = CAT_ICON[item.category] || '📦';
+function invCard(item){
+  const level=levelOf(item);
+  const pct=Math.min(100, Math.round(item.current_qty/Math.max(item.target_qty,1)*100));
   return `<div class="inv-card">
-    <div class="inv-card-name">
-      <span>${catIcon} ${item.name}</span>
-      <span class="lvl-badge ${level}">${level}</span>
-    </div>
-    <div class="bar-track" style="width:100%;margin-bottom:5px"><div class="bar-fill ${level}" style="width:${pct}%"></div></div>
-    <div class="inv-card-qty">${item.current_qty} ${item.unit} / ${item.target_qty} · ${pct}%</div>
+    <div class="inv-card-name"><span>${esc(item.name)}</span><span class="lvl ${level}">${level}</span></div>
+    <div class="bar-track"><div class="bar-fill ${level}" style="width:${pct}%"></div></div>
+    <div class="inv-card-qty">${item.current_qty} ${esc(item.unit)} / ${item.target_qty} · ${pct}%</div>
   </div>`;
 }
 
-function invTableRow(item) {
-  const level = levelOf(item);
-  const pct = Math.min(100, Math.round(item.current_qty / Math.max(item.target_qty, 1) * 100));
-  const catIcon = CAT_ICON[item.category] || '📦';
+function invRow(item){
+  const level=levelOf(item);
+  const pct=Math.min(100, Math.round(item.current_qty/Math.max(item.target_qty,1)*100));
   return `<tr>
-    <td><div class="inv-name">${catIcon} ${item.name}</div></td>
-    <td><div class="inv-cat">${item.category || '—'}</div></td>
-    <td><div class="bar-track"><div class="bar-fill ${level}" style="width:${pct}%"></div></div></td>
-    <td class="qty-text">${item.current_qty} ${item.unit} <span style="color:var(--text-3)">/ ${item.target_qty}</span></td>
-    <td><span class="lvl-badge ${level}">${level}</span></td>
+    <td><strong>${esc(item.name)}</strong></td>
+    <td>${esc(CAT[item.category]||item.category||'—')}</td>
+    <td><div class="bar-track" style="width:90px"><div class="bar-fill ${level}" style="width:${pct}%"></div></div></td>
+    <td style="font-family:var(--mono)">${item.current_qty} ${esc(item.unit)} <span style="color:var(--faint)">/ ${item.target_qty}</span></td>
+    <td><span class="lvl ${level}">${level}</span></td>
   </tr>`;
 }
 
-async function loadInv(page) {
-  const [data, shiftsData, vols] = await Promise.all([
-    fetch('/api/inventory').then(r => r.json()),
-    fetch('/api/shifts').then(r => r.json()),
-    fetch('/api/volunteers').then(r => r.json()),
-  ]);
-  const low = data.filter(i => ['critical','low'].includes(levelOf(i))).length;
-  const openSlots = shiftsData.reduce((a, sh) => a + (sh.slots_total - sh.slots_filled), 0);
-  document.getElementById('s-volunteers').textContent = vols.length;
-  document.getElementById('s-low').textContent        = low;
-  document.getElementById('s-slots').textContent      = openSlots;
-  document.getElementById('s-shifts').textContent     = shiftsData.length;
-
-  if (page === 'overview') {
-    document.getElementById('overview-inv').innerHTML = data.map(invCard).join('');
-    loadShiftsInto('overview-shifts', 4);
+function paintHero(data){
+  const crit=data.filter(i=>levelOf(i)==='critical');
+  const low=data.filter(i=>['critical','low'].includes(levelOf(i)));
+  const hero=document.getElementById('ops-hero');
+  const title=document.getElementById('hero-title');
+  const copy=document.getElementById('hero-copy');
+  const badge=document.getElementById('low-count');
+  if(low.length){ badge.textContent=low.length; badge.classList.add('on'); }
+  else badge.classList.remove('on');
+  if(crit.length){
+    hero.className='hero hot';
+    title.textContent=crit.length===1? crit[0].name+' is critical' : crit.length+' items are critical';
+    copy.textContent='Staff have been (or will be) alerted. Restock before Saturday distribution.';
+  } else if(low.length){
+    hero.className='hero warn';
+    title.textContent=low.length+' items are running low';
+    copy.textContent=low.map(i=>i.name).join(', ')+' are under 50% of target.';
   } else {
-    document.getElementById('inv-tbody').innerHTML = data.map(invTableRow).join('');
+    hero.className='hero ok';
+    title.textContent='Shelves are in good shape';
+    copy.textContent='Nothing is below the low-stock line. PantryPilot stays quiet.';
   }
 }
 
-/* ── Shifts ──────────────────────────────────────────────────────────────── */
-function shiftCard(s) {
-  const slots = Array.from({length: s.slots_total}, (_, i) =>
-    `<div class="pip ${i < s.slots_filled ? 'filled' : 'empty'}"></div>`).join('');
-  const d = new Date(s.date + 'T12:00:00');
-  const label = d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
+async function loadInv(page){
+  const [data, shiftsData, vols]=await Promise.all([
+    fetch('/api/inventory').then(r=>r.json()),
+    fetch('/api/shifts').then(r=>r.json()),
+    fetch('/api/volunteers').then(r=>r.json()),
+  ]);
+  const low=data.filter(i=>['critical','low'].includes(levelOf(i))).length;
+  const openSlots=shiftsData.reduce((a,sh)=>a+(sh.slots_total-sh.slots_filled),0);
+  document.getElementById('s-volunteers').textContent=vols.length;
+  document.getElementById('s-low').textContent=low;
+  document.getElementById('s-slots').textContent=openSlots;
+  document.getElementById('s-shifts').textContent=shiftsData.length;
+  paintHero(data);
+  if(page==='overview'){
+    document.getElementById('overview-inv').innerHTML=data.map(invCard).join('');
+    loadShiftsInto('overview-shifts',4);
+  } else {
+    document.getElementById('inv-tbody').innerHTML=data.map(invRow).join('');
+    loadInvLogs();
+  }
+}
+
+async function loadInvLogs(){
+  const logs=await fetch('/api/inventory-logs?days=14').then(r=>r.json()).catch(()=>[]);
+  const el=document.getElementById('inv-logs');
+  if(!logs.length){ el.innerHTML='<div class="empty">No inventory movements yet.</div>'; return; }
+  el.innerHTML=logs.slice(0,12).map(l=>`
+    <div class="log-row">
+      <div><strong>${l.delta>0?'+':''}${l.delta}</strong> · ${esc(l.source||l.notes||'update')}</div>
+      <div style="color:var(--faint)">${esc(relTime(l.timestamp))}</div>
+    </div>`).join('');
+}
+
+function shiftCard(s){
+  const slots=Array.from({length:s.slots_total},(_,i)=>`<div class="pip ${i<s.slots_filled?'on':''}"></div>`).join('');
+  const d=new Date(s.date+'T12:00:00');
+  const label=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
   return `<div class="shift-card">
     <div class="shift-date">${label}</div>
-    <div>
-      <div><span class="shift-role-tag">${s.role}</span></div>
-      <div class="shift-time">${s.start_time} – ${s.end_time}</div>
-    </div>
-    <div class="shift-slots">
-      <div class="slots-count">${s.slots_filled}/${s.slots_total}</div>
-      <div class="slots-pips">${slots}</div>
-    </div>
+    <div><span class="role">${esc(s.role)}</span><div style="font-size:12.5px;color:var(--muted);margin-top:4px">${esc(s.start_time)} – ${esc(s.end_time)}</div></div>
+    <div style="text-align:right"><div style="font-family:var(--mono);font-size:12px">${s.slots_filled}/${s.slots_total}</div><div class="pips">${slots}</div></div>
   </div>`;
 }
 
-async function loadShifts() {
-  const data = await fetch('/api/shifts?days=14').then(r => r.json());
-  document.getElementById('shifts-list').innerHTML = data.length
-    ? data.map(shiftCard).join('')
-    : '<div class="empty">No upcoming shifts.</div>';
+async function loadShifts(){
+  const data=await fetch('/api/shifts?days=14').then(r=>r.json());
+  document.getElementById('shifts-list').innerHTML=data.length?data.map(shiftCard).join(''):'<div class="empty">No upcoming shifts.</div>';
+}
+async function loadShiftsInto(id,limit){
+  const data=await fetch('/api/shifts?days=14').then(r=>r.json());
+  document.getElementById(id).innerHTML=data.slice(0,limit).map(shiftCard).join('');
+}
+async function loadVols(){
+  const data=await fetch('/api/volunteers').then(r=>r.json());
+  document.getElementById('vol-list').innerHTML=data.length?data.map(v=>`
+    <div class="vol-row">
+      <div class="vol-avatar">${esc((v.name||'?').split(' ').map(n=>n[0]).join('').slice(0,2))}</div>
+      <div><div style="font-weight:700">${esc(v.name)}</div><div style="font-size:12.5px;color:var(--faint)">${esc(prettyPhone(v.phone))} · ${esc((v.languages||[]).join(', '))}</div></div>
+      <div class="vol-count">${v.total_shifts} shifts</div>
+    </div>`).join(''):'<div class="empty">No volunteers yet.</div>';
 }
 
-async function loadShiftsInto(id, limit) {
-  const data = await fetch('/api/shifts?days=14').then(r => r.json());
-  document.getElementById(id).innerHTML = data.slice(0, limit).map(shiftCard).join('');
+function prettyPhone(n){
+  const d=String(n||'').replace(/\D/g,'');
+  if(d.length===11 && d[0]==='1') return '+1 ('+d.slice(1,4)+') '+d.slice(4,7)+'-'+d.slice(7);
+  if(d.length===10) return '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+  return n||'';
 }
-
-/* ── Volunteers ──────────────────────────────────────────────────────────── */
-async function loadVols() {
-  const data = await fetch('/api/volunteers').then(r => r.json());
-  document.getElementById('vol-list').innerHTML = data.length
-    ? data.map(v => `<div class="vol-row">
-        <div class="vol-avatar">${v.name.split(' ').map(n => n[0]).join('').slice(0, 2)}</div>
-        <div>
-          <div class="vol-name">${v.name}</div>
-          <div class="vol-meta">${v.phone} · ${v.languages.join(', ')}</div>
-        </div>
-        <div class="vol-count">${v.total_shifts} shifts</div>
-      </div>`).join('')
-    : '<div class="empty">No volunteers yet.</div>';
+function smsOf(m){ return (m.preview&&m.preview.sms)||{from:m.from,to:m.to,body:m.message}; }
+function emailOf(m){
+  if(m.preview&&m.preview.email) return m.preview.email;
+  const first=String(m.message||'').split('\n')[0].slice(0,80);
+  return {from_name:'PantryPilot',from_email:'pantrypilot@demo.local',to:LIVE_EMAIL,subject:first||'PantryPilot update',body:m.message||''};
 }
-
-/* ── SMS ─────────────────────────────────────────────────────────────────── */
-async function loadSMS() {
-  const msgs = await fetch('/api/sms-log').then(r => r.json());
-  const log = document.getElementById('sms-log');
-  log.innerHTML = msgs.length
-    ? msgs.map(m => `<div class="bubble bubble-out">${m.message}</div>
-        <div class="bubble-meta bubble-out">→ ${m.to} · ${new Date(m.timestamp + 'Z').toLocaleTimeString()}</div>`).join('')
-    : '<div class="empty">No messages yet.</div>';
+function mailCard(p, ts){
+  return `<article class="mail-card">
+    <div class="mail-bar"><span class="mail-brand">${esc(p.from_name||'PantryPilot')}</span><span class="demo-tag">Demo preview</span></div>
+    <div class="mail-meta">From <b>${esc(p.from_name||'')} &lt;${esc(p.from_email||'')}&gt;</b><br>To <b>${esc(p.to||LIVE_EMAIL)}</b><br>${esc(relTime(ts))}</div>
+    <div class="mail-subj">${esc(p.subject||'(no subject)')}</div>
+    <div class="mail-body">${esc(p.body||'')}</div>
+  </article>`;
 }
-
-/* ── Demo ────────────────────────────────────────────────────────────────── */
-async function runDemo(msg, type, phone) {
-  show('demo');
-  await _run(msg, type, phone);
-}
-
-async function runCustom() {
-  const msg = document.getElementById('custom-msg').value.trim();
-  if (!msg) return;
-  const phone = _tab === 'staff' ? '+15559876543' : '+15551001001';
-  document.getElementById('run-btn').disabled = true;
-  await _run(msg, _tab, phone);
-  document.getElementById('run-btn').disabled = false;
-}
-
-async function _run(msg, type, phone) {
-  const result = document.getElementById('demo-result');
-  const body   = document.getElementById('demo-result-body');
-  result.style.display = 'block';
-  body.innerHTML = '<span class="spinner"></span>';
-  try {
-    const res = await fetch('/api/demo/sms', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({from_phone: phone, message: msg, sender_type: type})
-    });
-    const data = await res.json();
-    body.innerHTML = `<strong>Agent result:</strong><pre>${JSON.stringify(data, null, 2)}</pre>`;
-    loadSMS();
-    loadInv('overview');
-  } catch(e) {
-    body.innerHTML = `<span style="color:var(--red)">Error: ${e.message}</span>`;
+async function loadSMS(){
+  const msgs=await fetch('/api/sms-log').then(r=>r.json());
+  const log=document.getElementById('sms-log');
+  const mails=document.getElementById('email-log');
+  const clock=document.getElementById('phone-clock');
+  const num=document.getElementById('phone-num');
+  if(clock) clock.textContent=new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+  if(num) num.textContent=prettyPhone(LIVE_PHONE);
+  if(!msgs.length){
+    log.innerHTML='<div class="empty">No texts yet. Text the pantry to see the thread.</div>';
+    if(mails) mails.innerHTML='<div class="empty">Outbound replies and alerts appear here as emails.</div>';
+    return;
+  }
+  const ordered=[...msgs].reverse();
+  log.innerHTML=ordered.map(m=>{
+    const fromAgent=m.direction!=='in';
+    const body=esc(smsOf(m).body||m.message||'');
+    return `<div class="bubble ${fromAgent?'bubble-in':'bubble-out'}">${body}</div>
+      <div class="bmeta">${fromAgent?'PantryPilot':'You'} · ${esc(relTime(m.timestamp))}</div>`;
+  }).join('');
+  log.scrollTop=log.scrollHeight;
+  const outbound=msgs.filter(m=>m.direction!=='in');
+  if(mails){
+    mails.innerHTML=outbound.length
+      ? outbound.map(m=>mailCard(emailOf(m), m.timestamp)).join('')
+      : '<div class="empty">Outbound replies and alerts appear here as emails.</div>';
   }
 }
 
+async function loadReport(){
+  const data=await fetch('/api/report').then(r=>r.json()).catch(()=>({}));
+  if(data && (data.report_text||data.summary)){
+    renderReport(data);
+  }
+}
+
+function renderReport(data){
+  const el=document.getElementById('report-body');
+  const lowsArr=(data.low_items||[]).map(i=>typeof i==='string'?i:(i.name||''));
+  const meals=Number.isFinite(+data.meals_served)&&data.meals_served!==null?data.meals_served:'—';
+  const sf=Number.isFinite(+data.shifts_filled)&&data.shifts_filled!==null?data.shifts_filled:'—';
+  const st=Number.isFinite(+data.shifts_total)&&data.shifts_total!==null?data.shifts_total:'—';
+  el.innerHTML=`
+    <div class="stat-row" style="margin-bottom:16px">
+      <div class="stat"><div class="stat-val o">${meals}</div><div class="stat-lbl">Meals served</div></div>
+      <div class="stat"><div class="stat-val g">${sf}/${st}</div><div class="stat-lbl">Shifts filled</div></div>
+      <div class="stat"><div class="stat-val a">${lowsArr.length}</div><div class="stat-lbl">Low items${lowsArr.length?' · '+esc(lowsArr.join(', ')):''}</div></div>
+    </div>
+    <div class="report-box">${esc(data.report_text||data.summary||JSON.stringify(data,null,2))}</div>`;
+}
+
+async function runReport(){
+  const btn=document.getElementById('report-btn');
+  btn.disabled=true; btn.textContent='Generating…';
+  document.getElementById('report-body').innerHTML='<div class="spinner"></div><div class="empty">Report Agent is reading inventory and shifts…</div>';
+  try{
+    const data=await fetch('/api/demo/report',{method:'POST'}).then(r=>r.json());
+    renderReport(data);
+    toast('Weekly report sent to staff');
+    loadSMS();
+  }catch(e){ toast('Report failed: '+e.message); }
+  btn.disabled=false; btn.textContent='Generate report';
+}
+
+function parseAgent(data){
+  let intent=data.intent||'processed';
+  let action=data.action_taken||data.reply||data.response||'';
+  const blob=typeof action==='string'?action:JSON.stringify(action);
+  const m=blob.match(/\{[\s\S]*\}/);
+  if(m){
+    try{
+      const inner=JSON.parse(m[0]);
+      if(inner.intent && inner.intent!=='unknown') intent=inner.intent;
+      action=inner.sms_reply_intended||inner.action_taken||inner.reply||action;
+    }catch(e){}
+  }
+  return {intent, action:String(action)};
+}
+
+function cleanText(t){
+  return esc(t||'')
+    .replace(/```[\w]*\n?[\s\S]*?```/g,'')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n{2,}/g,'<br>').replace(/\n/g,' ')
+    .trim();
+}
+
+async function sendPrompt(kind){
+  toast(kind==='staff'?'Texting a staff prompt…':'Texting a volunteer prompt…');
+  try{
+    const data=await fetch('/api/sms/prompt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind})}).then(r=>r.json());
+    if(data.status==='sent'||data.status==='demo_sent'){ toast('Previewed as SMS + email'); show('sms'); }
+    else toast(data.error||data.status||'Send failed');
+  }catch(e){ toast('Send failed: '+e.message); }
+}
+
+async function runDemo(msg,type,phone){
+  show('demo');
+  await _run(msg,type,phone);
+}
+async function runCustom(){
+  const msg=document.getElementById('custom-msg').value.trim();
+  if(!msg) return;
+  const phone=LIVE_PHONE;
+  document.getElementById('run-btn').disabled=true;
+  await _run(msg,_tab,phone);
+  document.getElementById('run-btn').disabled=false;
+}
+
+function randPhone(){return '+1555'+String(Math.floor(1000000+Math.random()*8999999));}
+
+function setScenariosDisabled(on){
+  document.querySelectorAll('.scenario, #run-btn').forEach(b=>b.disabled=on);
+}
+
+async function _run(msg,type,phone){
+  const thread=document.getElementById('demo-thread');
+  const meta=document.getElementById('demo-meta');
+  setScenariosDisabled(true);
+  thread.innerHTML=`<div class="bubble bubble-in">${esc(msg)}</div><div class="bmeta">From ${esc(phone)} · ${esc(type)}</div><div class="spinner"></div>`;
+  meta.innerHTML='';
+  try{
+    const res=await fetch('/api/demo/sms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({from_phone:phone,message:msg,sender_type:type})});
+    const data=await res.json();
+    const parsed=parseAgent(data);
+    const action=cleanText(parsed.action);
+    const intent=humanize(parsed.intent);
+    const logs=await fetch('/api/sms-log').then(r=>r.json()).catch(()=>[]);
+    const lastOut=logs.find(m=>m.direction!=='in');
+    thread.innerHTML=`
+      <div class="bubble bubble-in">${esc(msg)}</div>
+      <div class="bmeta">From ${esc(phone)}</div>
+      <div class="bubble bubble-out">${lastOut?esc(lastOut.message):action||'Done.'}</div>
+      <div class="bmeta">PantryPilot</div>`;
+    meta.innerHTML=`<div class="result-card"><h4>${esc(intent)}</h4><div style="color:var(--muted);font-size:13px">${action||''}</div></div>`;
+    toast('Agent handled the text');
+    loadSMS();
+    loadInv('overview');
+  }catch(e){
+    thread.innerHTML=`<div class="empty" style="color:var(--red)">${esc(e.message)}</div>`;
+  }
+  setScenariosDisabled(false);
+}
+
+document.getElementById('custom-msg').addEventListener('keydown',e=>{if(e.key==='Enter')runCustom();});
+window.addEventListener('hashchange',()=>{const n=location.hash.replace('#',''); if(n) show(n);});
 loadInv('overview');
+const _start=location.hash.replace('#','');
+if(_start && _start!=='overview') show(_start);
 </script>
 </body>
 </html>

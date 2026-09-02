@@ -14,6 +14,7 @@ Intents handled:
 """
 import json, logging
 from strands import Agent
+from src.agents.parsing import extract_agent_json
 from src.config import BEDROCK_MODEL_ID, PANTRY_NAME, PANTRY_ADDRESS
 from src.tools.sms_tool import send_sms
 from src.tools.storage_tool import (
@@ -63,6 +64,8 @@ IMPORTANT:
 
 def handle_volunteer_sms(from_phone: str, message: str) -> dict:
     """Route an inbound volunteer SMS through the Volunteer Agent."""
+    from datetime import date
+    today = date.today()
     agent = Agent(
         model=BEDROCK_MODEL_ID,
         tools=[send_sms, get_volunteer_by_phone, register_volunteer,
@@ -71,6 +74,10 @@ def handle_volunteer_sms(from_phone: str, message: str) -> dict:
         system_prompt=SYSTEM_PROMPT,
     )
     prompt = f"""
+    Today is {today.strftime('%A, %B %d, %Y')}. Use this to resolve weekday
+    references ("Saturday" = the next Saturday on the calendar) and always
+    state the correct weekday for a shift date in your reply.
+
     Inbound SMS from volunteer phone: {from_phone}
     Their message: "{message}"
 
@@ -82,11 +89,6 @@ def handle_volunteer_sms(from_phone: str, message: str) -> dict:
     5. Return JSON with intent and action_taken
     """
     response = agent(prompt)
-    try:
-        text = str(response)
-        start, end = text.rfind("{"), text.rfind("}") + 1
-        if start >= 0 and end > start:
-            return json.loads(text[start:end])
-    except Exception:
-        pass
-    return {"intent": "unknown", "action_taken": str(response)}
+    text = str(response)
+    parsed = extract_agent_json(text, required_keys=("intent",))
+    return parsed or {"intent": "unknown", "action_taken": text}

@@ -11,6 +11,7 @@ Agent parses, logs, and alerts if inventory hits critical levels.
 """
 import json, logging
 from strands import Agent
+from src.agents.parsing import extract_agent_json
 from src.config import BEDROCK_MODEL_ID, PANTRY_STAFF_PHONES
 from src.tools.sms_tool import send_sms, send_bulk_sms
 from src.tools.storage_tool import (
@@ -81,14 +82,9 @@ def handle_staff_inventory_sms(from_phone: str, message: str) -> dict:
     5. Return JSON with intent, item, delta, new_qty, alert_sent
     """
     response = agent(prompt)
-    try:
-        text = str(response)
-        start, end = text.rfind("{"), text.rfind("}") + 1
-        if start >= 0 and end > start:
-            return json.loads(text[start:end])
-    except Exception:
-        pass
-    return {"intent": "unknown", "action_taken": str(response)}
+    text = str(response)
+    parsed = extract_agent_json(text, required_keys=("intent",))
+    return parsed or {"intent": "unknown", "action_taken": text}
 
 
 def run_low_inventory_check() -> dict:
@@ -108,11 +104,5 @@ def run_low_inventory_check() -> dict:
     4. Return JSON: {{"critical_count": N, "low_count": N, "alert_sent": bool}}
     """
     response = agent(prompt)
-    try:
-        text = str(response)
-        start, end = text.rfind("{"), text.rfind("}") + 1
-        if start >= 0 and end > start:
-            return json.loads(text[start:end])
-    except Exception:
-        pass
-    return {"alert_sent": False}
+    parsed = extract_agent_json(str(response), required_keys=("alert_sent",))
+    return parsed or {"alert_sent": False}
